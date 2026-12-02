@@ -19,7 +19,7 @@ void main() {
     expect(grid, findsOneWidget);
 
     final gridRect = tester.getRect(grid);
-    final start = gridRect.topLeft + const Offset(120, 80);
+    final start = Offset(gridRect.left + 120, gridRect.center.dy);
     await tester.tapAt(start);
     await tester.pumpAndSettle();
 
@@ -28,7 +28,7 @@ void main() {
     final beforePosition = beforePainter.items.single.position;
     final componentId = beforePainter.items.single.id;
 
-    await tester.dragFrom(start, const Offset(72, 48));
+    await tester.dragFrom(start, const Offset(72, 24));
     await tester.pumpAndSettle();
 
     final afterPainter = tester.widget<CustomPaint>(grid).painter as GridPainter;
