@@ -660,7 +660,8 @@ class _EditorPageState extends State<EditorPage> {
     return Container(
         color: Colors.white,
         padding: const EdgeInsets.all(12),
-        child: item == null
+        child: SingleChildScrollView(
+          child: item == null
             ? const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -710,6 +711,6 @@ class _EditorPageState extends State<EditorPage> {
                             onPressed: remove,
                             icon: const Icon(Icons.delete_outline),
                             label: const Text('Supprimer'))),
-                  ]));
+                  ])));
   }
 }
