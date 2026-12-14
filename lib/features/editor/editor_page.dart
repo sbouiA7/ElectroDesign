@@ -22,6 +22,8 @@ class _EditorPageState extends State<EditorPage> {
   bool wiringMode = false;
   int? wireStart;
   String? wireStartTerminal;
+  String? draggingComponentId;
+  Offset dragOffset = Offset.zero;
   Part tool = library.first;
   int? selected;
   String family = 'Toutes';
@@ -124,6 +126,48 @@ class _EditorPageState extends State<EditorPage> {
     } else {
       add(point);
     }
+  }
+
+  void _handleCanvasPanStart(DragStartDetails details) {
+    if (wiringMode) return;
+    final point = details.localPosition;
+    var hit = -1;
+    for (var i = placed.length - 1; i >= 0; i--) {
+      if ((placed[i].position - point).distance <= 34) {
+        hit = i;
+        break;
+      }
+    }
+    if (hit < 0) return;
+
+    final item = placed[hit];
+    setState(() {
+      selected = hit;
+      draggingComponentId = item.id;
+      dragOffset = item.position - point;
+    });
+  }
+
+  void _handleCanvasPanUpdate(DragUpdateDetails details) {
+    final id = draggingComponentId;
+    if (id == null || wiringMode) return;
+    final index = placed.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+
+    final next = details.localPosition + dragOffset;
+    final snapped = Offset(
+      (next.dx / 24).round() * 24.0,
+      (next.dy / 24).round() * 24.0,
+    );
+    if (placed[index].position == snapped) return;
+
+    setState(() {
+      placed[index] = placed[index].copyWith(position: snapped);
+    });
+  }
+
+  void _handleCanvasPanEnd(DragEndDetails details) {
+    draggingComponentId = null;
   }
 
   Future<ElectricalTerminal?> _chooseTerminal(PlacedPart item) {
@@ -588,6 +632,10 @@ class _EditorPageState extends State<EditorPage> {
             child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (d) => _handleCanvasTap(d.localPosition),
+          onPanStart: _handleCanvasPanStart,
+          onPanUpdate: _handleCanvasPanUpdate,
+          onPanEnd: _handleCanvasPanEnd,
+          onPanCancel: () => draggingComponentId = null,
           child: CustomPaint(
               painter: GridPainter(
                 placed,
@@ -602,7 +650,7 @@ class _EditorPageState extends State<EditorPage> {
             child: Text(
                 wiringMode
                     ? 'Mode câblage : choisissez une borne de départ puis une borne d’arrivée.'
-                    : 'Touchez un composant pour le sélectionner, ou une zone vide pour placer l’outil choisi.',
+                    : 'Faites glisser un composant pour le déplacer, ou touchez une zone vide pour placer l’outil choisi.',
                 style: const TextStyle(fontSize: 10))),
       ]);
 
@@ -612,7 +660,8 @@ class _EditorPageState extends State<EditorPage> {
     return Container(
         color: Colors.white,
         padding: const EdgeInsets.all(12),
-        child: item == null
+        child: SingleChildScrollView(
+          child: item == null
             ? const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -662,6 +711,6 @@ class _EditorPageState extends State<EditorPage> {
                             onPressed: remove,
                             icon: const Icon(Icons.delete_outline),
                             label: const Text('Supprimer'))),
-                  ]));
+                  ])));
   }
 }

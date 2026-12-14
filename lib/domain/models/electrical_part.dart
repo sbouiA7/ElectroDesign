@@ -50,6 +50,7 @@ class PlacedPart {
 
   PlacedPart copyWith({
     Part? part,
+    Offset? position,
     String? protectiveDeviceManufacturer,
     String? protectiveDeviceReference,
     String? protectiveDeviceRatingType,
@@ -60,7 +61,7 @@ class PlacedPart {
     bool clearProtectiveDevice = false,
   }) => PlacedPart(
         part ?? this.part,
-        position,
+        position ?? this.position,
         id: id,
         protectiveDeviceManufacturer: clearProtectiveDevice
             ? null : protectiveDeviceManufacturer ?? this.protectiveDeviceManufacturer,
